@@ -96,13 +96,6 @@ private struct LiveSessionContent: View {
                 ProgressView()
             } else if camera.connectedCameraName != nil {
                 Menu {
-                    if camera.canTakePictureRemotely {
-                        Button {
-                            camera.triggerRemoteShutter()
-                        } label: {
-                            Label("Disparar cámara", systemImage: "camera.shutter.button")
-                        }
-                    }
                     Button {
                         camera.downloadLatestCameraPhoto()
                     } label: {
@@ -324,19 +317,12 @@ private struct LiveSessionContent: View {
 
                 if camera.connectedCameraName != nil {
                     Button {
-                        if camera.canTakePictureRemotely {
-                            camera.triggerRemoteShutter()
-                        } else {
-                            camera.downloadLatestCameraPhoto()
-                        }
+                        camera.downloadLatestCameraPhoto()
                     } label: {
-                        Label(
-                            camera.canTakePictureRemotely ? "Disparar" : "Traer última",
-                            systemImage: camera.canTakePictureRemotely ? "camera.shutter.button.fill" : "arrow.down.circle.fill"
-                        )
-                        .font(.subheadline.weight(.semibold))
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 6)
+                        Label("Traer última", systemImage: "arrow.down.circle.fill")
+                            .font(.subheadline.weight(.semibold))
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 6)
                     }
                     .buttonStyle(.borderedProminent)
                 }

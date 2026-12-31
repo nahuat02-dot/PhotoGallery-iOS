@@ -9,7 +9,6 @@ final class CameraTetherService: NSObject, ObservableObject {
     @Published var connectedCameraName: String?
     @Published var isSessionOpen: Bool = false
     @Published var isCatalogReady: Bool = false
-    @Published var canTakePictureRemotely: Bool = false
     @Published var isDownloadingPhoto: Bool = false
     @Published var cameraFilesCount: Int = 0
     @Published var recentCameraFiles: [ICCameraFile] = []
@@ -65,16 +64,6 @@ final class CameraTetherService: NSObject, ObservableObject {
             self.isCatalogReady = false
             self.connectedCameraName = nil
         }
-    }
-
-    /// Triggers the camera shutter remotely over USB (useful if a DSLR locks its physical shutter while tethered).
-    func triggerRemoteShutter() {
-        guard let camera = activeCamera else {
-            log("No hay cámara conectada para disparar.")
-            return
-        }
-        log("Enviando disparo remoto PTP a \(camera.name ?? "cámara")...")
-        camera.requestTakePicture()
     }
 
     /// Manually downloads a specific file already on the camera's SD card.
@@ -172,7 +161,6 @@ extension CameraTetherService: ICDeviceBrowserDelegate {
             self.connectedCameraName = nil
             self.isSessionOpen = false
             self.isCatalogReady = false
-            self.canTakePictureRemotely = false
             self.recentCameraFiles = []
             self.cameraFilesCount = 0
         }
@@ -192,13 +180,8 @@ extension CameraTetherService: ICCameraDeviceDelegate {
             return
         }
         log("Sesión USB abierta. Indexando tarjeta SD...")
-        let supportsTakePicture = (device as? ICCameraDevice)?.capabilities.contains(
-            .cameraDeviceCanTakePicture
-        ) ?? false
-
         DispatchQueue.main.async {
             self.isSessionOpen = true
-            self.canTakePictureRemotely = supportsTakePicture
         }
     }
 
@@ -258,10 +241,7 @@ extension CameraTetherService: ICCameraDeviceDelegate {
     func cameraDevice(_ camera: ICCameraDevice, didRenameItems items: [ICCameraItem]) {}
 
     func cameraDeviceDidChangeCapability(_ camera: ICCameraDevice) {
-        let supportsTakePicture = camera.capabilities.contains(.cameraDeviceCanTakePicture)
-        DispatchQueue.main.async {
-            self.canTakePictureRemotely = supportsTakePicture
-        }
+        log("Capacidades de cámara actualizadas.")
     }
 
     func cameraDevice(_ camera: ICCameraDevice, didReceivePTPEvent eventData: Data) {
