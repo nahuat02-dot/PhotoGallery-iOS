@@ -8,7 +8,7 @@ on:
 jobs:
   build-ipa:
     name: Compilar PhotoGallery.ipa en macOS
-    runs-on: macos-15
+    runs-on: macos-latest
 
     steps:
       - name: Descargar código
