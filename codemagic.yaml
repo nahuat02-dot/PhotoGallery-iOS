@@ -1,0 +1,32 @@
+workflows:
+  ios-unsigned-ipa:
+    name: PhotoGallery iOS (IPA para Sideloadly)
+    max_build_duration: 20
+    instance_type: mac_mini_m2
+    environment:
+      xcode: latest
+    scripts:
+      - name: Mostrar versión de Xcode
+        script: |
+          xcodebuild -version
+      - name: Compilar PhotoGallery.app (Release, sin firma)
+        script: |
+          xcodebuild \
+            -project PhotoGallery.xcodeproj \
+            -scheme PhotoGallery \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            build
+      - name: Empaquetar PhotoGallery.ipa
+        script: |
+          mkdir -p Payload
+          cp -r build/Build/Products/Release-iphoneos/PhotoGallery.app Payload/
+          zip -r PhotoGallery.ipa Payload
+          ls -lh PhotoGallery.ipa
+    artifacts:
+      - PhotoGallery.ipa
